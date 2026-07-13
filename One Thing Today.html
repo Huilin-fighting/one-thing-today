@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Thing Today</title>
+<style>
+  :root { color-scheme: light;
+    --bg:#faf8f4; --card:#ffffff; --ink:#2b2a27; --muted:#8a857c; --line:#ece8e0;
+    --accent:#b0552b;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); min-height:100vh; padding:28px 20px 60px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .date { font-family:-apple-system,'Segoe UI',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); text-align:center; }
+  h1 { text-align:center; font-size:26px; font-weight:normal; margin:8px 0 4px; }
+  .sub { text-align:center; color:var(--muted); font-style:italic; font-size:14px; margin-bottom:28px; }
+
+  .focus { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:30px 26px; text-align:center; box-shadow:0 2px 14px rgba(0,0,0,.04); }
+  .stream-chip { display:inline-block; font-family:-apple-system,'Segoe UI',sans-serif; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; padding:5px 14px; border-radius:99px; color:#fff; margin-bottom:14px; }
+  .mode-tag { font-family:-apple-system,'Segoe UI',sans-serif; font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+  .item-title { font-size:21px; line-height:1.4; margin-bottom:8px; }
+  .item-link a { color:var(--accent); font-size:14px; word-break:break-all; }
+  .why { font-family:-apple-system,'Segoe UI',sans-serif; font-size:12px; color:var(--muted); margin-top:12px; }
+
+  .btns { margin-top:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  button { font-family:-apple-system,'Segoe UI',sans-serif; font-size:14px; padding:10px 18px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button:hover { border-color:#cfc9be; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button.primary:hover { background:#000; }
+  button.ghost { background:transparent; color:var(--muted); border:none; font-size:13px; }
+  button:disabled { opacity:.4; cursor:default; }
+
+  .choice { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:520px){ .choice { grid-template-columns:1fr; } }
+  .choice-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 20px; text-align:center; cursor:pointer; box-shadow:0 2px 14px rgba(0,0,0,.04); transition:transform .12s ease, border-color .12s; }
+  .choice-card:hover { transform:translateY(-2px); border-color:#cfc9be; }
+  .choice-card .emo { font-size:30px; margin-bottom:10px; }
+  .choice-card h3 { font-size:18px; font-weight:normal; margin-bottom:6px; }
+  .choice-card p { font-family:-apple-system,'Segoe UI',sans-serif; font-size:13px; color:var(--muted); }
+
+  .cont-list { display:grid; gap:10px; }
+  .cont-item { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; cursor:pointer; display:flex; gap:14px; align-items:center; }
+  .cont-item:hover { border-color:#cfc9be; }
+  .cont-item .dot { width:12px; height:12px; border-radius:99px; flex-shrink:0; }
+  .cont-item .ct { font-size:16px; line-height:1.4; }
+  .cont-item .cs { font-family:-apple-system,sans-serif; font-size:12px; color:var(--muted); margin-top:3px; }
+
+  .done-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:40px 28px; text-align:center; }
+  .done-card .big { font-size:34px; margin-bottom:10px; }
+  .done-card p { color:var(--muted); font-style:italic; }
+  .streak { font-family:-apple-system,'Segoe UI',sans-serif; font-size:13px; color:var(--accent); margin-top:14px; }
+
+  .section { margin-top:34px; }
+  .section-head { display:flex; justify-content:space-between; align-items:baseline; cursor:pointer; padding:8px 2px; border-bottom:1px solid var(--line); }
+  .section-head h2 { font-size:15px; font-weight:normal; letter-spacing:1px; text-transform:uppercase; font-family:-apple-system,'Segoe UI',sans-serif; color:var(--muted); }
+  .section-head .tog { color:var(--muted); font-family:-apple-system,sans-serif; font-size:13px; }
+
+  .shelf { padding:14px 2px; }
+  .shelf h4 { font-family:-apple-system,'Segoe UI',sans-serif; font-size:13px; font-weight:600; margin:10px 0 6px; }
+  .shelf .cur { font-size:16px; padding:4px 0; }
+  .shelf .cur a { color:var(--accent); text-decoration:none; }
+  .shelf .nxt { font-size:14px; color:var(--muted); padding:3px 0 3px 16px; }
+  .shelf .nxt a { color:var(--accent); text-decoration:none; }
+  .shelf .donebook { font-size:13px; color:var(--muted); text-decoration:line-through; padding:2px 0 2px 16px; }
+  .shelf button { padding:6px 12px; font-size:12px; margin-top:6px; }
+
+  .balance { display:grid; gap:6px; padding-top:14px; }
+  .brow { display:grid; grid-template-columns:150px 1fr 70px; align-items:center; gap:10px; font-family:-apple-system,'Segoe UI',sans-serif; font-size:13px; }
+  .brow .bar { height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+  .brow .fill { height:100%; border-radius:99px; }
+  .brow .days { color:var(--muted); font-size:12px; text-align:right; }
+
+  .queue-stream { padding:14px 0 4px; border-bottom:1px dashed var(--line); }
+  .qs-head { display:flex; align-items:center; gap:8px; font-family:-apple-system,'Segoe UI',sans-serif; font-size:14px; font-weight:600; }
+  .qs-dot { width:10px; height:10px; border-radius:99px; }
+  .qs-count { color:var(--muted); font-weight:normal; font-size:12px; }
+  .qitem { display:flex; align-items:center; gap:8px; padding:7px 0 0 18px; font-size:14px; }
+  .qitem .qmode { font-family:-apple-system,sans-serif; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:1px 5px; flex-shrink:0; }
+  .qitem .qt { flex:1; }
+  .qitem .qt a { color:var(--accent); text-decoration:none; }
+  .qitem .del { color:#c0b9ac; background:none; border:none; padding:2px 6px; font-size:15px; }
+  .qitem .del:hover { color:#a33; }
+  .addform { display:flex; gap:6px; padding:10px 0 12px 18px; flex-wrap:wrap; }
+  .addform input, .addform select { font-family:-apple-system,sans-serif; font-size:13px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .addform input.t { flex:2; min-width:140px; } .addform input.l { flex:2; min-width:120px; }
+  .addform button { padding:7px 14px; font-size:13px; }
+
+  .hist { padding-top:12px; font-family:-apple-system,'Segoe UI',sans-serif; font-size:13px; color:var(--muted); }
+  .hist div { padding:4px 0; }
+  .hidden { display:none; }
+  .fade { animation:fade .5s ease; }
+  @keyframes fade { from {opacity:0; transform:translateY(6px);} to {opacity:1; transform:none;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date" id="dateLine"></div>
+  <h1>One Thing Today</h1>
+  <p class="sub">One choice. One item. Then rest.</p>
+
+  <div id="focusArea"></div>
+
+  <div class="section">
+    <div class="section-head" onclick="toggle('shelfBox')">
+      <h2>Bookshelf</h2><span class="tog" id="tog-shelfBox">show</span>
+    </div>
+    <div id="shelfBox" class="shelf hidden"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head" onclick="toggle('balance')">
+      <h2>Stream balance</h2><span class="tog" id="tog-balance">show</span>
+    </div>
+    <div id="balance" class="balance hidden"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head" onclick="toggle('queues')">
+      <h2>Manage queues</h2><span class="tog" id="tog-queues">show</span>
+    </div>
+    <div id="queues" class="hidden"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head" onclick="toggle('hist')">
+      <h2>Recent history</h2><span class="tog" id="tog-hist">show</span>
+    </div>
+    <div id="hist" class="hist hidden"></div>
+  </div>
+</div>
+
+<script>
+// ---- Rotation streams (short-form, "learn new") ----
+const STREAMS = [
+  { id:'speaking', name:'Public Speaking', color:'#b0552b',
+    practice:'Record yourself giving a 2-minute impromptu speech on today’s news.',
+    seed:[
+      {t:'TED — Peter Calthorpe: 7 Principles for Building Better Cities (18 min)', m:'light', l:'https://www.youtube.com/watch?v=IFjD3NMv6Kw'},
+      {t:'TED — Marvin Rees: How Is Your City Tackling the Climate Crisis? (13 min)', m:'light', l:'https://www.youtube.com/watch?v=O8duvJfrjss'},
+      {t:'JFK Inaugural Address, 1961 — “Ask not what your country can do for you” (14 min)', m:'light', l:'https://www.youtube.com/watch?v=u5DODFhQ-H4'},
+      {t:'Obama — “A More Perfect Union”, the race speech (37 min — watch half, save the rest)', m:'deep', l:'https://www.youtube.com/watch?v=zrp-v2tHaDo'},
+      {t:'Oxford Union — “Islam in Europe” full head-to-head debate (split over 2 days)', m:'deep', l:'https://www.youtube.com/watch?v=UyjamZvjuUQ'},
+      {t:'Anwar Ibrahim — speech at Int’l Summit of Religious Leaders, KL', m:'deep', l:'https://www.youtube.com/watch?v=YFdvwxZPjGc'},
+    ]},
+  { id:'urban-news', name:'Urban Updates (MY)', color:'#3d6b9e',
+    practice:'Read one article your colleagues shared on WhatsApp this week.',
+    seed:[
+      {t:'Read: “Urbanisation 2.0 — Resilient cities as national climate ambition” (The Edge)', m:'light', l:'https://www.klsescreener.com/v2/news/view/1744287/Climate_And_Environmental_Governance_Urbanisation_2_0_Resilient_cities_as_national_climate_ambition'},
+      {t:'Read: The Edge cover story — Bandar Malaysia plans to be unveiled by year end', m:'deep', l:'https://theedgemalaysia.com/node/753012'},
+      {t:'Watch one urban documentary: Top 8 on Bogotá’s transformation (learning, not entertainment)', m:'deep', l:'https://www.factualamerica.com/metro-mosaics/8-documentaries-unveiling-the-urban-transformation-of-bogot'},
+    ]},
+  { id:'climate', name:'Climate Action', color:'#5d8a3c',
+    practice:'Check RimbaWatch’s latest post and note one fact.',
+    seed:[
+      {t:'Read: Malaysian youths file climate lawsuit against govt over deforestation (Eco-Business)', m:'light', l:'https://www.eco-business.com/news/malaysian-youths-file-climate-lawsuit-against-government-for-failure-to-act-on-deforestation/'},
+      {t:'Read: RimbaWatch Feb 2026 report — 4.3–4.5m ha of forest earmarked for conversion', m:'deep', l:'https://rimbawatchmy.com/reports'},
+    ]},
+  { id:'news', name:'News & Economics', color:'#8a6d3b',
+    practice:'Listen to one BFM segment while walking — no multitasking.',
+    seed:[
+      {t:'Listen: BFM Breakfast Grille — “Malaysia: External Shocks, Domestic Resilience” (World Bank)', m:'light', l:'https://www.bfm.my/content/podcast/malaysia-external-shocks-domestic-resilence'},
+      {t:'Listen: BFM Breakfast Grille — “What Next For Malaysia’s Economy?”', m:'deep', l:'https://www.bfm.my/podcast/morning-run/the-breakfast-grille/what-next-for-malaysias-economy'},
+    ]},
+  { id:'entertainment', name:'Films (Culture & Geography)', color:'#a04a5e',
+    practice:'Pick one cultural/geography film from your Douban wishlist — watch it tonight.',
+    seed:[
+      {t:'Pick one cultural/geography film from your Douban wishlist (paste your list to Claude to fill this queue)', m:'deep', l:'https://movie.douban.com/mine?status=wish'},
+    ]},
+];
+
+// ---- Continue commitments (long-form, steady) ----
+const MED_ROUTINE = 'Read 45 min · then 30 min meditate & rest';
+
+const KEY = 'oneThingToday.v2';
+const OLD_KEY = 'oneThingToday.v1';
+let S;
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isWeekend(){ const w=new Date().getDay(); return w===0||w===6; }
+function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+
+function freshState(){
+  const st = { v:2, queues:{}, lastEngaged:{}, history:[], streak:0, lastDoneDate:null,
+    today:{date:todayStr(), choice:null, done:false, swaps:0, streamId:null, itemId:null, contId:null},
+    contSaved:[],
+    shelf:{
+      med:{ current:['禅的生活','佛国之旅'], done:[] },
+      urban:{ current:{t:'Seeing Like a State — James C. Scott'}, next:[
+        {t:'Evicted: Poverty and Profit in the American City — Matthew Desmond', l:'https://ia600204.us.archive.org/22/items/politicsDEEPWEB/Evicted_%20Poverty%20and%20Profit%20in%20the%20American%20City%20-%20Matthew%20Desmond.pdf'},
+        {t:'Rebel Cities — David Harvey', l:'https://files.libcom.org/files/Rebel%20Cities-David%20Harvey.pdf'},
+        {t:'City Life from Jakarta to Dakar — AbdouMaliq Simone', l:'https://www.routledge.com/City-Life-from-Jakarta-to-Dakar-Movements-at-the-Crossroads/Simone/p/book/9780415993227'},
+        {t:'Sidewalk — Mitchell Duneier', l:'https://www.amazon.com/Sidewalk-Mitchell-Duneier/dp/0374527253'},
+        {t:'The Creative City — Charles Landry (preview PDF in your Downloads)'},
+      ], done:[] },
+    },
+  };
+  STREAMS.forEach(x => st.queues[x.id] = x.seed.map((s,i)=>({id:x.id+'-s'+i, title:s.t, link:s.l||'', mode:s.m})));
+  return st;
+}
+
+function load(){
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S=null; }
+  if(S) return;
+  S = freshState();
+  // migrate history/streak from v1 if present
+  try {
+    const old = JSON.parse(localStorage.getItem(OLD_KEY));
+    if(old){
+      S.history = old.history || [];
+      S.streak = old.streak || 0;
+      S.lastDoneDate = old.lastDoneDate || null;
+      STREAMS.forEach(x=>{ if(old.lastEngaged && old.lastEngaged[x.id]) S.lastEngaged[x.id]=old.lastEngaged[x.id]; });
+    }
+  } catch(e){}
+  save();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+function ensureToday(){
+  const t = todayStr();
+  if(S.today && S.today.date===t) return;
+  S.today = {date:t, choice:null, done:false, swaps:0, streamId:null, itemId:null, contId:null};
+  save();
+}
+
+// ---- rotation ----
+function pickStream(exclude){
+  const today = todayStr();
+  let best=null, bestScore=-1;
+  STREAMS.forEach((st,i)=>{
+    if(exclude && exclude.includes(st.id)) return;
+    const last = S.lastEngaged[st.id];
+    const score = last ? daysBetween(last,today) : 9999-i;
+    if(score>bestScore){ bestScore=score; best=st; }
+  });
+  return best||STREAMS[0];
+}
+function pickItem(stream){
+  const mode = isWeekend()?'deep':'light';
+  const q = S.queues[stream.id]||[];
+  return q.find(x=>x.mode===mode) || q[0] || null;
+}
+
+// ---- choices ----
+function chooseNew(){
+  const stream = pickStream(null);
+  const item = pickItem(stream);
+  S.today.choice='new'; S.today.streamId=stream.id; S.today.itemId=item?item.id:null;
+  save(); renderFocus();
+}
+function chooseContinue(cid){
+  S.today.choice='continue'; S.today.contId=cid;
+  save(); renderFocus();
+}
+function goBack(){
+  S.today.choice=null; S.today.contId=null; S.today.streamId=null; S.today.itemId=null;
+  save(); renderFocus();
+}
+function swap(){
+  if(S.today.swaps>=1) return;
+  const stream = pickStream([S.today.streamId]);
+  const item = pickItem(stream);
+  S.today.streamId=stream.id; S.today.itemId=item?item.id:null; S.today.swaps++;
+  save(); renderFocus();
+}
+
+function logDone(label, colorKey){
+  const today = todayStr();
+  S.history.push({date:today, streamId:colorKey, title:label});
+  if(S.history.length>90) S.history=S.history.slice(-90);
+  if(S.lastDoneDate){
+    const gap=daysBetween(S.lastDoneDate,today);
+    S.streak = gap===1 ? S.streak+1 : (gap===0? S.streak : 1);
+  } else S.streak=1;
+  S.lastDoneDate=today;
+  S.today.done=true;
+  save(); renderAll();
+}
+
+function markDone(half){
+  if(S.today.choice==='continue'){
+    const c = contItems().find(x=>x.cid===S.today.contId);
+    if(c && c.saved){ S.contSaved = S.contSaved.filter(x=>x.cid!==c.cid); }
+    logDone(c?c.label:'Continued current reading', c&&c.key?c.key:'continue');
+    return;
+  }
+  const st = STREAMS.find(x=>x.id===S.today.streamId);
+  const q = S.queues[st.id];
+  const item = q.find(x=>x.id===S.today.itemId);
+  const title = item?item.title:st.practice;
+  if(item){
+    S.queues[st.id] = q.filter(x=>x.id!==item.id);
+    if(half){
+      S.contSaved.push({cid:'sv-'+Date.now(), label:'Finish: '+item.title, link:item.link, key:st.id});
+    }
+  }
+  S.lastEngaged[st.id]=todayStr();
+  logDone(half?(title+' (first half)'):title, st.id);
+}
+
+// unified continue list
+function contItems(){
+  const items = [
+    {cid:'med', key:'meditation', color:'#7d6b91', label:'禅修阅读 — '+S.shelf.med.current.join(' / '), sub:MED_ROUTINE},
+    {cid:'urban', key:'urban-book', color:'#4a7a6f', label:'Continue “'+S.shelf.urban.current.t+'”', sub:'One steady reading session · log it when the book is finished (Bookshelf below)', link:S.shelf.urban.current.l||''},
+  ];
+  S.contSaved.forEach(x=>items.push({cid:x.cid, key:x.key, color:'#b0552b', label:x.label, sub:'Saved from a previous day', link:x.link||'', saved:true}));
+  return items;
+}
+
+// ---- renders ----
+function renderFocus(){
+  const el = document.getElementById('focusArea');
+  const T = S.today;
+  if(T.done){
+    el.innerHTML = '<div class="done-card fade"><div class="big">&#10003;</div>'+
+      '<p>Done for today. Now rest — tomorrow brings one new choice.</p>'+
+      '<div class="streak">'+S.streak+'-day streak</div></div>';
+    return;
+  }
+  if(!T.choice){
+    el.innerHTML = '<div class="choice fade">'+
+      '<div class="choice-card" onclick="renderContinueList()"><div class="emo">&#128214;</div><h3>Continue current</h3><p>Your books & half-finished items — steady progress, no decisions</p></div>'+
+      '<div class="choice-card" onclick="chooseNew()"><div class="emo">&#10024;</div><h3>Learn new today</h3><p>One fresh pick from your streams — chosen for you</p></div>'+
+      '</div>';
+    return;
+  }
+  if(T.choice==='continue' && !T.contId){ renderContinueList(); return; }
+  if(T.choice==='continue'){
+    const c = contItems().find(x=>x.cid===T.contId) || contItems()[0];
+    const link = c.link ? '<div class="item-link"><a href="'+c.link+'" target="_blank">'+c.link+'</a></div>' : '';
+    el.innerHTML = '<div class="focus fade">'+
+      '<div><span class="stream-chip" style="background:'+c.color+'">Continue</span></div>'+
+      '<div class="item-title">'+c.label+'</div>'+
+      '<div class="mode-tag">'+(c.sub||'')+'</div>'+ link +
+      '<div class="btns"><button class="primary" onclick="markDone(false)">Done — rest now</button>'+
+      '<button class="ghost" onclick="goBack()">&larr; change choice</button></div></div>';
+    return;
+  }
+  // new pick
+  const st = STREAMS.find(x=>x.id===T.streamId);
+  const q = S.queues[st.id]||[];
+  const item = q.find(x=>x.id===T.itemId);
+  const mode = isWeekend()?'Weekend · go deep':'Weekday · keep it light';
+  const title = item?item.title:st.practice;
+  const link = item&&item.link ? '<div class="item-link"><a href="'+item.link+'" target="_blank">'+item.link+'</a></div>' : '';
+  const last = S.lastEngaged[st.id];
+  const why = last ? 'Chosen because you haven’t touched this stream in '+daysBetween(last,todayStr())+' day(s).' : 'Chosen because you haven’t logged this stream yet.';
+  el.innerHTML = '<div class="focus fade">'+
+    '<div><span class="stream-chip" style="background:'+st.color+'">'+st.name+'</span></div>'+
+    '<div class="mode-tag">'+mode+'</div>'+
+    '<div class="item-title">'+title+'</div>'+ link +
+    '<div class="why">'+why+'</div>'+
+    '<div class="btns">'+
+      '<button class="primary" onclick="markDone(false)">Done — rest now</button>'+
+      '<button onclick="markDone(true)">Did half — save the rest</button>'+
+      '<button onclick="swap()" '+(T.swaps>=1?'disabled':'')+'>Swap ('+(1-T.swaps)+' left)</button>'+
+    '</div>'+
+    '<div class="btns"><button class="ghost" onclick="goBack()">&larr; change choice</button></div></div>';
+}
+
+function renderContinueList(){
+  S.today.choice='continue'; S.today.contId=null; save();
+  const el = document.getElementById('focusArea');
+  const rows = contItems().map(c=>
+    '<div class="cont-item" onclick="chooseContinue(\''+c.cid+'\')">'+
+    '<span class="dot" style="background:'+c.color+'"></span>'+
+    '<span><div class="ct">'+c.label+'</div><div class="cs">'+(c.sub||'')+'</div></span></div>'
+  ).join('');
+  el.innerHTML = '<div class="cont-list fade">'+rows+
+    '<div class="btns"><button class="ghost" onclick="goBack()">&larr; back</button></div></div>';
+}
+
+function renderShelf(){
+  const el = document.getElementById('shelfBox');
+  const u = S.shelf.urban;
+  const nxt = u.next.map(x=>'<div class="nxt">• '+(x.l?'<a href="'+x.l+'" target="_blank">'+x.t+'</a>':x.t)+'</div>').join('');
+  const doneU = u.done.map(x=>'<div class="donebook">'+x+'</div>').join('');
+  const doneM = S.shelf.med.done.map(x=>'<div class="donebook">'+x+'</div>').join('');
+  el.innerHTML =
+    '<h4>Meditation & faith — reading now</h4>'+
+    S.shelf.med.current.map(b=>'<div class="cur">'+b+'</div>').join('')+
+    '<button onclick="finishMedBook()">Mark one as finished</button>'+ doneM +
+    '<h4 style="margin-top:18px">Urban knowledge — reading now</h4>'+
+    '<div class="cur">'+(u.current.l?'<a href="'+u.current.l+'" target="_blank">'+u.current.t+'</a>':u.current.t)+'</div>'+
+    '<button onclick="finishUrbanBook()">Finished — next book</button>'+
+    '<h4 style="margin-top:14px">Up next</h4>'+ (nxt||'<div class="nxt">Ask Claude for the next book.</div>') + doneU;
+}
+function finishUrbanBook(){
+  const u = S.shelf.urban;
+  u.done.push(u.current.t+' — finished '+todayStr());
+  if(u.next.length){ u.current = {t:u.next[0].t, l:u.next[0].l||''}; u.next.shift(); }
+  else u.current = {t:'(shelf empty — ask Claude for the next book)'};
+  logDone('Finished book: '+u.done[u.done.length-1], 'urban-book');
+  renderShelf();
+}
+function finishMedBook(){
+  const m = S.shelf.med;
+  if(!m.current.length) return;
+  const b = prompt('Which one did you finish?\n'+m.current.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\nEnter number:');
+  const i = parseInt(b)-1;
+  if(isNaN(i)||i<0||i>=m.current.length) return;
+  m.done.push(m.current[i]+' — finished '+todayStr());
+  m.current.splice(i,1);
+  save(); renderShelf();
+}
+
+function renderBalance(){
+  const el = document.getElementById('balance');
+  const today = todayStr();
+  el.innerHTML = STREAMS.map(st=>{
+    const last = S.lastEngaged[st.id];
+    const d = last?daysBetween(last,today):null;
+    const pct = d===null?100:Math.min(100,d*14);
+    const label = d===null?'never':(d===0?'today':d+'d ago');
+    return '<div class="brow"><span>'+st.name+'</span>'+
+      '<span class="bar"><span class="fill" style="width:'+pct+'%;background:'+st.color+'"></span></span>'+
+      '<span class="days">'+label+'</span></div>';
+  }).join('');
+}
+
+function renderQueues(){
+  const el = document.getElementById('queues');
+  el.innerHTML = STREAMS.map(st=>{
+    const q = S.queues[st.id]||[];
+    const items = q.map(x=>
+      '<div class="qitem"><span class="qmode">'+x.mode+'</span>'+
+      '<span class="qt">'+(x.link?'<a href="'+x.link+'" target="_blank">'+x.title+'</a>':x.title)+'</span>'+
+      '<button class="del" onclick="delItem(\''+st.id+'\',\''+x.id+'\')">&times;</button></div>'
+    ).join('') || '<div class="qitem" style="color:var(--muted);font-style:italic">Queue empty — falls back to a practice suggestion.</div>';
+    return '<div class="queue-stream">'+
+      '<div class="qs-head"><span class="qs-dot" style="background:'+st.color+'"></span>'+st.name+' <span class="qs-count">('+q.length+')</span></div>'+
+      items+
+      '<div class="addform">'+
+        '<input class="t" id="t-'+st.id+'" placeholder="Add item...">'+
+        '<input class="l" id="l-'+st.id+'" placeholder="Link (optional)">'+
+        '<select id="m-'+st.id+'"><option value="light">light</option><option value="deep">deep</option></select>'+
+        '<button onclick="addItem(\''+st.id+'\')">Add</button>'+
+      '</div></div>';
+  }).join('');
+}
+
+function renderHist(){
+  const el = document.getElementById('hist');
+  const h = S.history.slice(-14).reverse();
+  el.innerHTML = h.length ? h.map(x=>{
+    const st = STREAMS.find(s=>s.id===x.streamId);
+    const nm = st?st.name:(x.streamId==='meditation'?'Meditation & Faith':(x.streamId==='urban-book'?'Urban Knowledge':'Focus'));
+    const col = st?st.color:'#7d6b91';
+    return '<div>'+x.date+' · <b style="color:'+col+'">'+nm+'</b> · '+x.title+'</div>';
+  }).join('') : '<div>Nothing yet — today is day one.</div>';
+}
+
+function addItem(sid){
+  const t=document.getElementById('t-'+sid).value.trim();
+  if(!t) return;
+  const l=document.getElementById('l-'+sid).value.trim();
+  const m=document.getElementById('m-'+sid).value;
+  S.queues[sid].push({id:sid+'-'+Date.now(), title:t, link:l, mode:m});
+  save(); renderQueues();
+}
+function delItem(sid,id){
+  S.queues[sid]=S.queues[sid].filter(x=>x.id!==id);
+  if(S.today && S.today.itemId===id){ const st=STREAMS.find(x=>x.id===sid); const it=pickItem(st); S.today.itemId=it?it.id:null; }
+  save(); renderQueues(); renderFocus();
+}
+function toggle(id){
+  const el=document.getElementById(id), tg=document.getElementById('tog-'+id);
+  el.classList.toggle('hidden');
+  tg.textContent = el.classList.contains('hidden')?'show':'hide';
+}
+function renderAll(){ renderFocus(); renderShelf(); renderBalance(); renderQueues(); renderHist(); }
+
+document.getElementById('dateLine').textContent = new Date().toLocaleDateString('en-MY',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+load();
+ensureToday();
+renderAll();
+console.log('One Thing Today v2 loaded. today=', JSON.stringify(S.today), 'streak=', S.streak);
+</script>
+</body>
+</html>
